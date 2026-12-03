@@ -171,14 +171,29 @@ thinking off.
 
 ```sh
 pip install -e ".[dev]"
-pytest
+python -m pytest
 ```
+
+The tests need no Ollama and no model: a small fake Ollama server (`tests/fake_ollama.py`) stands in for it. They cover
+WAV reading in every supported encoding, chunking, the Ollama requests (including `think: false`), every command-line
+option, vocabulary, acronyms, phonetic spelling and languages.
+
+| Tests | What they need | Command |
+|---|---|---|
+| Everything except the two rows below | Nothing | `python -m pytest` |
+| `tests/test_executable.py` | A built executable in `dist/` (or `GEMMA_EXE=path`) | `python -m pytest tests/test_executable.py` |
+| `tests/test_live_ollama.py` | Ollama running with the model pulled | `GEMMA_LIVE=1 python -m pytest tests/test_live_ollama.py` |
+
+The executable and live tests are skipped until what they need is there. For the live tests, `GEMMA_MODEL` picks the
+model (default `gemma4:e2b`) and `GEMMA_LIVE_WAV` can point at a recording with clear speech, which must then give a
+non-empty transcript. On Windows `cmd`, set the variable first: `set GEMMA_LIVE=1`, then run the command.
 
 To build a standalone executable for your platform:
 
 ```sh
 pip install ".[build]"
 pyinstaller --onefile --name gemma-transcribe --collect-submodules gemma_wav_transcriber src/gemma_wav_transcriber/__main__.py
+python -m pytest tests/test_executable.py
 ```
 
 GitHub Actions runs the tests and builds executables for all three platforms on every push. Pushing a tag like `v0.1.0`

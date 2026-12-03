@@ -41,9 +41,10 @@ jobs:
           --collect-submodules gemma_wav_transcriber
           src/gemma_wav_transcriber/__main__.py
 
-      - name: Smoke test executable
-        shell: bash
-        run: ./dist/gemma-transcribe-${{ runner.os }}* --version
+      - name: Test executable
+        env:
+          GEMMA_REQUIRE_EXE: "1"
+        run: python -m pytest -q tests/test_executable.py
 
       - uses: actions/upload-artifact@v4
         with:
